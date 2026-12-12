@@ -1,5 +1,8 @@
 set windows-shell := ["pwsh.exe", "-NoLogo", "-NoProfile", "-Command"]
 
+mingw := env("SCOOP") / "apps" / "msys2" / "current" / "mingw64"
+export PATH := mingw / "bin" + ";" + env("PATH")
+
 [doc("List recipes")]
 [group("project")]
 default:
@@ -14,9 +17,9 @@ lint:
 [doc("Build library")]
 [group("run")]
 build:
-    cargo build
+    cargo +stable-x86_64-pc-windows-gnu build
 
 [doc("Run tests")]
 [group("test")]
 test:
-    cargo test
+    cargo +stable-x86_64-pc-windows-gnu test
