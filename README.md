@@ -1,8 +1,8 @@
 # derive-counters
 
-Derive that generates counter methods for the numeric and atomic fields of a struct.
+Rust derive macro that generates counter methods for the numeric and atomic fields of a struct.
 
-`#[derive(Counters)]` generates, for each field:
+Methods generated for each field:
 
 | Method                | Does                 |
 | --------------------- | -------------------- |
@@ -10,14 +10,17 @@ Derive that generates counter methods for the numeric and atomic fields of a str
 | `dec_<field>()`       | Subtracts one        |
 | `add_<field>(amount)` | Adds the amount      |
 | `sub_<field>(amount)` | Subtracts the amount |
-| `set_<field>(value)`  | Replaces the value   |
+| `set_<field>(value)`  | Sets the value       |
 | `get_<field>()`       | Returns the value    |
 
-- **Atomic fields** (`AtomicU8` to `AtomicU64`, `AtomicUsize`, `AtomicI8` to `AtomicI64`, `AtomicIsize`, `AtomicU128` and `AtomicI128` from `portable-atomic`, and `AtomicF32`, `AtomicF64` from `atomic_float`) get methods that take `&self`, with relaxed ordering, so threads can share the struct.
-- **Numeric fields** (`u8` to `u128`, `usize`, `i8` to `i128`, `isize`, `f32`, `f64`) get methods that take `&mut self`.
-- Other fields get no methods.
+| Field type | Receiver    | Types                                                                                                   |
+| ---------- | ----------- | ------------------------------------------------------------------------------------------------------- |
+| Atomic     | `&self`     | `AtomicU8` to `AtomicU64`, `AtomicUsize`, `AtomicI8` to `AtomicI64`, `AtomicIsize`, `AtomicU128` and `AtomicI128` from `portable-atomic`, `AtomicF32` and `AtomicF64` from `atomic_float` |
+| Numeric    | `&mut self` | `u8` to `u128`, `usize`, `i8` to `i128`, `isize`, `f32`, `f64`                                          |
 
-Integer methods saturate: they stop at the type's minimum or maximum instead of panicking or wrapping, so `dec_` on 0 stays 0.
+Atomic methods use relaxed ordering. Other field types get no methods.
+
+Integer methods saturate: `dec_` on 0 stays 0.
 
 ## Install
 
@@ -48,7 +51,11 @@ println!("{}", totals.get_saved());
 
 ## Groups
 
-A field joins a group with `#[counters(group(name = <name>))]`, repeated for more than one group. Counters with the same group get methods that update all of them at once: `inc_group_<name>`, `dec_group_<name>`, `add_group_<name>`, `sub_group_<name>` and `set_group_<name>`. Each counter keeps its own methods. A group needs two or more counters of the same type.
+`#[counters(group(name = <name>))]` adds a field to a group. Repeat it to add the field to more groups.
+
+Each group gets `inc_group_<name>`, `dec_group_<name>`, `add_group_<name>`, `sub_group_<name>` and `set_group_<name>`, which update every counter in the group.
+
+A group needs two or more counters of the same type.
 
 ```rust
 #[derive(Default, Counters)]

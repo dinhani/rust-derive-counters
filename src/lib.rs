@@ -10,7 +10,7 @@ use syn::Ident;
 use syn::Type;
 use syn::parse_macro_input;
 
-/// Numeric types and the atomic type that holds each one.
+/// Numeric types and their atomic types.
 const NUMERICS: [(&str, &str); 14] = [
     ("u8", "AtomicU8"),
     ("u16", "AtomicU16"),
@@ -28,14 +28,14 @@ const NUMERICS: [(&str, &str); 14] = [
     ("f64", "AtomicF64"),
 ];
 
-/// Counter that belongs to a group, with what the group methods call on it.
+/// Counter in a group.
 struct GroupMember {
     field: Ident,
     value_type: Ident,
     atomic: bool,
 }
 
-/// Generates `inc_`, `dec_`, `add_`, `sub_`, `set_`, `get_` methods for each numeric or atomic field, and group methods for each group.
+/// Generates counter methods for each numeric and atomic field, and group methods for each group.
 #[proc_macro_derive(Counters, attributes(counters))]
 pub fn derive_counters(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
@@ -110,8 +110,8 @@ pub fn derive_counters(input: TokenStream) -> TokenStream {
             format!("Subtracts one from `{name}`{minimum}."),
             format!("Adds the amount to `{name}`{maximum}."),
             format!("Subtracts the amount from `{name}`{minimum}."),
-            format!("Replaces `{name}` with the value."),
-            format!("Returns the current `{name}`."),
+            format!("Sets `{name}`."),
+            format!("Returns `{name}`."),
         ];
         let wide = value_type.to_string().ends_with("128");
         let (add_body, sub_body) = match (atomic, float) {
@@ -169,7 +169,7 @@ pub fn derive_counters(input: TokenStream) -> TokenStream {
             format!("Subtracts one from every counter in group `{group}`."),
             format!("Adds the amount to every counter in group `{group}`."),
             format!("Subtracts the amount from every counter in group `{group}`."),
-            format!("Replaces every counter in group `{group}` with the value."),
+            format!("Sets every counter in group `{group}`."),
         ];
         methods.push(quote! {
             #[doc = #inc_doc]
